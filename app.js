@@ -928,8 +928,19 @@ function renderFineArtSeries() {
   const root = document.querySelector('[data-fineart-gallery]');
   if (!root) return;
   const key = root.dataset.fineartGallery;
-  const works = key === 'encres' ? INK_WORKS : ART.filter(item => item.cat === key);
-  root.querySelectorAll('.fineart-open').forEach((link, index) => {
+  const links = Array.from(root.querySelectorAll('.fineart-open'));
+  const works = key === 'encres'
+    ? links.map(link => {
+        const card = link.closest('figure');
+        const artwork = INK_WORKS.find(item => new URL(item.src, location.origin).href === link.href);
+        return {
+          src: link.href,
+          title: card.querySelector('figcaption b').textContent,
+          client: artwork?.client || card.querySelector('figcaption span')?.textContent || ''
+        };
+      })
+    : ART.filter(item => item.cat === key);
+  links.forEach((link, index) => {
     link.addEventListener('click', event => {
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();

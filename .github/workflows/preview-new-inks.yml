@@ -1,4 +1,4 @@
-name: Identifier les nouvelles encres
+name: Vérifier les nouvelles encres publiées
 on:
   push:
     branches: [main]
@@ -6,20 +6,75 @@ on:
 permissions:
   contents: read
 jobs:
-  thumbnails:
+  verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
-      - name: Lire les aperçus des originaux
+      - name: Examiner les anciens fichiers
         shell: bash
         run: |
           set -euo pipefail
           sudo apt-get -qq update
           sudo apt-get -qq install imagemagick
-          printf 'INK_0:%s\n' "$(magick 'a-integrer/Cactus #1.jpg' -auto-orient -thumbnail 160x160 -strip -quality 58 jpeg:- | base64 -w 0)"
-          printf 'INK_1:%s\n' "$(magick 'a-integrer/Entée du port de Marseille.png' -auto-orient -thumbnail 160x160 -strip -quality 58 jpeg:- | base64 -w 0)"
-          printf 'INK_2:%s\n' "$(magick 'a-integrer/La liseuse.jpg' -auto-orient -thumbnail 160x160 -strip -quality 58 jpeg:- | base64 -w 0)"
-          printf 'INK_3:%s\n' "$(magick 'a-integrer/Le vélodrome #1.jpg' -auto-orient -thumbnail 160x160 -strip -quality 58 jpeg:- | base64 -w 0)"
-          printf 'INK_4:%s\n' "$(magick 'a-integrer/Les filles.jpg' -auto-orient -thumbnail 160x160 -strip -quality 58 jpeg:- | base64 -w 0)"
-          printf 'INK_5:%s\n' "$(magick 'a-integrer/Soleil ardant.jpg' -auto-orient -thumbnail 160x160 -strip -quality 58 jpeg:- | base64 -w 0)"
-          printf 'INK_6:%s\n' "$(magick 'a-integrer/la baie des singes #1.jpg' -auto-orient -thumbnail 160x160 -strip -quality 58 jpeg:- | base64 -w 0)"
+          thumb="$(magick 'a-integrer/IMG_1599.JPG' -auto-orient -thumbnail 128x128 -strip -quality 55 jpeg:- | base64 -w 0)"
+          printf 'OLDER_0:%s\n' "$thumb"
+          thumb="$(magick 'a-integrer/IMG_1913.JPG' -auto-orient -thumbnail 128x128 -strip -quality 55 jpeg:- | base64 -w 0)"
+          printf 'OLDER_1:%s\n' "$thumb"
+          thumb="$(magick 'a-integrer/IMG_1949.JPG' -auto-orient -thumbnail 128x128 -strip -quality 55 jpeg:- | base64 -w 0)"
+          printf 'OLDER_2:%s\n' "$thumb"
+          thumb="$(magick 'a-integrer/IMG_2264.JPG' -auto-orient -thumbnail 128x128 -strip -quality 55 jpeg:- | base64 -w 0)"
+          printf 'OLDER_3:%s\n' "$thumb"
+          thumb="$(magick 'a-integrer/IMG_2265.JPG' -auto-orient -thumbnail 128x128 -strip -quality 55 jpeg:- | base64 -w 0)"
+          printf 'OLDER_4:%s\n' "$thumb"
+          thumb="$(magick 'a-integrer/IMG_2266.JPG' -auto-orient -thumbnail 128x128 -strip -quality 55 jpeg:- | base64 -w 0)"
+          printf 'OLDER_5:%s\n' "$thumb"
+          thumb="$(magick 'a-integrer/IMG_2267.JPG' -auto-orient -thumbnail 128x128 -strip -quality 55 jpeg:- | base64 -w 0)"
+          printf 'OLDER_6:%s\n' "$thumb"
+          thumb="$(magick 'a-integrer/IMG_2270.JPG' -auto-orient -thumbnail 128x128 -strip -quality 55 jpeg:- | base64 -w 0)"
+          printf 'OLDER_7:%s\n' "$thumb"
+          thumb="$(magick 'a-integrer/IMG_2271.JPG' -auto-orient -thumbnail 128x128 -strip -quality 55 jpeg:- | base64 -w 0)"
+          printf 'OLDER_8:%s\n' "$thumb"
+          thumb="$(magick 'a-integrer/IMG_3382.JPG' -auto-orient -thumbnail 128x128 -strip -quality 55 jpeg:- | base64 -w 0)"
+          printf 'OLDER_9:%s\n' "$thumb"
+          thumb="$(magick 'a-integrer/IMG_3401.JPG' -auto-orient -thumbnail 128x128 -strip -quality 55 jpeg:- | base64 -w 0)"
+          printf 'OLDER_10:%s\n' "$thumb"
+          thumb="$(magick 'a-integrer/IMG_5127 2.JPG' -auto-orient -thumbnail 128x128 -strip -quality 55 jpeg:- | base64 -w 0)"
+          printf 'OLDER_11:%s\n' "$thumb"
+      - name: Vérifier les pages et les fichiers en ligne
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --check app.js
+          for i in $(seq 1 20); do
+            if curl -fsSL --max-time 15 "https://atelierwr.net/mes-dernieres-encres.html?encres=20261130" -o "$RUNNER_TEMP/inks-fr.html" \
+              && curl -fsSL --max-time 15 "https://atelierwr.net/en/mes-dernieres-encres.html?encres=20261130" -o "$RUNNER_TEMP/inks-en.html" \
+              && curl -fsSL --max-time 15 "https://atelierwr.net/app.js?v=20261130-encres-25" -o "$RUNNER_TEMP/inks.js" \
+              && grep -Fq 'Fine Art · 25 œuvres' "$RUNNER_TEMP/inks-fr.html" \
+              && grep -Fq 'Fine Art · 25 works' "$RUNNER_TEMP/inks-en.html" \
+              && cmp -s app.js "$RUNNER_TEMP/inks.js"; then
+              break
+            fi
+            test "$i" -lt 20
+            sleep 8
+          done
+          grep -Fq 'assets/ig/23-les-filles.jpg' "$RUNNER_TEMP/inks-fr.html"
+          grep -Fq 'assets/ig/23-les-filles.jpg' "$RUNNER_TEMP/inks-en.html"
+          curl -fsSL --max-time 20 'https://atelierwr.net/assets/ig/23-les-filles.jpg?encres=20261130' -o "$RUNNER_TEMP/original.jpg"
+          test "$(git hash-object "$RUNNER_TEMP/original.jpg")" = '4142ff5405f52b7182769705372f2088761ddfa2'
+          grep -Fq 'assets/ig/24-la-baie-des-singes-1.jpg' "$RUNNER_TEMP/inks-fr.html"
+          grep -Fq 'assets/ig/24-la-baie-des-singes-1.jpg' "$RUNNER_TEMP/inks-en.html"
+          curl -fsSL --max-time 20 'https://atelierwr.net/assets/ig/24-la-baie-des-singes-1.jpg?encres=20261130' -o "$RUNNER_TEMP/original.jpg"
+          test "$(git hash-object "$RUNNER_TEMP/original.jpg")" = 'bc0df8a92604e623439d0ead78dca4719d346ca5'
+          grep -Fq 'assets/ig/25-cactus-1.jpg' "$RUNNER_TEMP/inks-fr.html"
+          grep -Fq 'assets/ig/25-cactus-1.jpg' "$RUNNER_TEMP/inks-en.html"
+          curl -fsSL --max-time 20 'https://atelierwr.net/assets/ig/25-cactus-1.jpg?encres=20261130' -o "$RUNNER_TEMP/original.jpg"
+          test "$(git hash-object "$RUNNER_TEMP/original.jpg")" = '754285e6c8560e1934865c45f645e765667928d7'
+          grep -Fq 'assets/ig/26-le-velodrome-1.jpg' "$RUNNER_TEMP/inks-fr.html"
+          grep -Fq 'assets/ig/26-le-velodrome-1.jpg' "$RUNNER_TEMP/inks-en.html"
+          curl -fsSL --max-time 20 'https://atelierwr.net/assets/ig/26-le-velodrome-1.jpg?encres=20261130' -o "$RUNNER_TEMP/original.jpg"
+          test "$(git hash-object "$RUNNER_TEMP/original.jpg")" = '4df914ceed95b1f9ba781b0830f2d49291c9fbbe'
+          grep -Fq 'assets/ig/27-soleil-ardent.jpg' "$RUNNER_TEMP/inks-fr.html"
+          grep -Fq 'assets/ig/27-soleil-ardent.jpg' "$RUNNER_TEMP/inks-en.html"
+          curl -fsSL --max-time 20 'https://atelierwr.net/assets/ig/27-soleil-ardent.jpg?encres=20261130' -o "$RUNNER_TEMP/original.jpg"
+          test "$(git hash-object "$RUNNER_TEMP/original.jpg")" = '3369f758fbbd10c7e2e79dad3f58f01f3df5dcf1'
