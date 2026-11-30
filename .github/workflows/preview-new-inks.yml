@@ -14,10 +14,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          printf 'INK_0:%s\n' "$(convert 'a-integrer/Cactus #1.jpg' -auto-orient -thumbnail 160x160 -strip -quality 58 jpeg:- | base64 -w 0)"
-          printf 'INK_1:%s\n' "$(convert 'a-integrer/Entée du port de Marseille.png' -auto-orient -thumbnail 160x160 -strip -quality 58 jpeg:- | base64 -w 0)"
-          printf 'INK_2:%s\n' "$(convert 'a-integrer/La liseuse.jpg' -auto-orient -thumbnail 160x160 -strip -quality 58 jpeg:- | base64 -w 0)"
-          printf 'INK_3:%s\n' "$(convert 'a-integrer/Le vélodrome #1.jpg' -auto-orient -thumbnail 160x160 -strip -quality 58 jpeg:- | base64 -w 0)"
-          printf 'INK_4:%s\n' "$(convert 'a-integrer/Les filles.jpg' -auto-orient -thumbnail 160x160 -strip -quality 58 jpeg:- | base64 -w 0)"
-          printf 'INK_5:%s\n' "$(convert 'a-integrer/Soleil ardant.jpg' -auto-orient -thumbnail 160x160 -strip -quality 58 jpeg:- | base64 -w 0)"
-          printf 'INK_6:%s\n' "$(convert 'a-integrer/la baie des singes #1.jpg' -auto-orient -thumbnail 160x160 -strip -quality 58 jpeg:- | base64 -w 0)"
+          sudo apt-get -qq update
+          sudo apt-get -qq install imagemagick
+          printf 'INK_0:%s\n' "$(magick 'a-integrer/Cactus #1.jpg' -auto-orient -thumbnail 160x160 -strip -quality 58 jpeg:- | base64 -w 0)"
+          printf 'INK_1:%s\n' "$(magick 'a-integrer/Entée du port de Marseille.png' -auto-orient -thumbnail 160x160 -strip -quality 58 jpeg:- | base64 -w 0)"
+          printf 'INK_2:%s\n' "$(magick 'a-integrer/La liseuse.jpg' -auto-orient -thumbnail 160x160 -strip -quality 58 jpeg:- | base64 -w 0)"
+          printf 'INK_3:%s\n' "$(magick 'a-integrer/Le vélodrome #1.jpg' -auto-orient -thumbnail 160x160 -strip -quality 58 jpeg:- | base64 -w 0)"
+          printf 'INK_4:%s\n' "$(magick 'a-integrer/Les filles.jpg' -auto-orient -thumbnail 160x160 -strip -quality 58 jpeg:- | base64 -w 0)"
+          printf 'INK_5:%s\n' "$(magick 'a-integrer/Soleil ardant.jpg' -auto-orient -thumbnail 160x160 -strip -quality 58 jpeg:- | base64 -w 0)"
+          printf 'INK_6:%s\n' "$(magick 'a-integrer/la baie des singes #1.jpg' -auto-orient -thumbnail 160x160 -strip -quality 58 jpeg:- | base64 -w 0)"
