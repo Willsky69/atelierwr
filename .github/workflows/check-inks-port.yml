@@ -1,0 +1,37 @@
+name: Vérifier la publication des deux encres
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/check-inks-port.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Vérifier la galerie et les originaux
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 28); do
+            if curl -fsSL --max-time 12 "https://atelierwr.net/mes-dernieres-encres.html?encres=26" -o "$RUNNER_TEMP/fr.html" \
+              && curl -fsSL --max-time 12 "https://atelierwr.net/en/mes-dernieres-encres.html?encres=26" -o "$RUNNER_TEMP/en.html" \
+              && grep -Fq 'Fine Art · 26 œuvres' "$RUNNER_TEMP/fr.html" \
+              && grep -Fq 'Fine Art · 26 works' "$RUNNER_TEMP/en.html"; then
+              break
+            fi
+            test "$attempt" -lt 28
+            sleep 8
+          done
+          if grep -Fq '04-soleil-couchant.jpg' "$RUNNER_TEMP/fr.html" "$RUNNER_TEMP/en.html"; then
+            exit 1
+          fi
+          grep -Fq 'assets/ig/28-la-liseuse.jpg' "$RUNNER_TEMP/fr.html"
+          grep -Fq 'assets/ig/28-la-liseuse.jpg' "$RUNNER_TEMP/en.html"
+          curl -fsSL --max-time 20 'https://atelierwr.net/assets/ig/28-la-liseuse.jpg?encres=26' -o "$RUNNER_TEMP/art"
+          test "$(git hash-object "$RUNNER_TEMP/art")" = 'f974969ecbfca4bda17b1658c04f28de9b874d13'
+          grep -Fq 'assets/ig/29-entree-du-port-de-marseille.png' "$RUNNER_TEMP/fr.html"
+          grep -Fq 'assets/ig/29-entree-du-port-de-marseille.png' "$RUNNER_TEMP/en.html"
+          curl -fsSL --max-time 20 'https://atelierwr.net/assets/ig/29-entree-du-port-de-marseille.png?encres=26' -o "$RUNNER_TEMP/art"
+          test "$(git hash-object "$RUNNER_TEMP/art")" = 'dd0b12ae386d55ef99113d35b5a29deb7611dadb'
